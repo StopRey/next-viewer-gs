@@ -208,7 +208,20 @@ export default function ModelViewer({ modelUrl, className, style }: ModelViewerP
 
                 // Load model if URL provided
                 if (modelUrl) {
-                    const filename = modelUrl.split('/').pop() || 'model.glb';
+                    // Витягуємо ім'я файлу з URL (обробляємо як проксі, так і прямі URL)
+                    let filename = 'model.glb';
+                    if (modelUrl.includes('/api/proxy?url=')) {
+                        // Якщо це проксі URL, витягуємо оригінальний URL з параметра
+                        const urlParam = new URLSearchParams(modelUrl.split('?')[1] || '').get('url');
+                        if (urlParam) {
+                            filename = urlParam.split('/').pop() || 'model.glb';
+                            // Видаляємо query параметри з імені файлу
+                            filename = filename.split('?')[0];
+                        }
+                    } else {
+                        filename = modelUrl.split('/').pop() || 'model.glb';
+                        filename = filename.split('?')[0];
+                    }
                     viewer.loadFiles([{ url: modelUrl, filename }]);
                     setHasModel(true);
                 }
@@ -234,7 +247,20 @@ export default function ModelViewer({ modelUrl, className, style }: ModelViewerP
     // Load model when modelUrl changes
     useEffect(() => {
         if (modelUrl && viewerRef.current) {
-            const filename = modelUrl.split('/').pop() || 'model.glb';
+            // Витягуємо ім'я файлу з URL (обробляємо як проксі, так і прямі URL)
+            let filename = 'model.glb';
+            if (modelUrl.includes('/api/proxy?url=')) {
+                // Якщо це проксі URL, витягуємо оригінальний URL з параметра
+                const urlParam = new URLSearchParams(modelUrl.split('?')[1] || '').get('url');
+                if (urlParam) {
+                    filename = urlParam.split('/').pop() || 'model.glb';
+                    // Видаляємо query параметри з імені файлу
+                    filename = filename.split('?')[0];
+                }
+            } else {
+                filename = modelUrl.split('/').pop() || 'model.glb';
+                filename = filename.split('?')[0];
+            }
             viewerRef.current.loadFiles([{ url: modelUrl, filename }]);
             setHasModel(true);
         }
@@ -279,7 +305,7 @@ export default function ModelViewer({ modelUrl, className, style }: ModelViewerP
                             Підтримуються формати:
                         </div>
                         <div className="text-white/60 text-sm mb-4">
-                            .glb, .gltf, .ply
+                            .glb, .gltf, .ply, .sog
                         </div>
                         <div className="text-white/40 text-xs">
                             Або використайте URL моделі через props
